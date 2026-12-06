@@ -1,31 +1,16 @@
-# Rebimbocas Run 🦁🏁
+# Rebimbocas Run
 
-Jogo de corrida 3D pra celular nas ruas reais da Unicamp, só com a galera da república Rebimbocas.
+Corrida arcade nas ruas da Unicamp com seis carros da república Rebimbocas. Todos compartilham a mesma física de corrida. A roleta da garagem funciona por arraste e por setas.
 
-- **Pista real**: Ciclo Básico (lado do RU) → FEA → FEM → FEQ → FEC → volta pro CB, montada com o mapa do OpenStreetMap (ruas e prédios).
-- **Carros reais da galera**: Fastback do Rod, Polo do Buzz, Nivus Highline do Peta, March do Koba, HB20 rosa do Geraldo e Pajero Dakar do Luizinho. Os modelos 3D foram gerados a partir de fotos.
-- **Física de verdade**: modelo de bicicleta com deriva dos pneus, círculo de atrito, transferência de peso, arrasto aerodinâmico e resistência à rolagem. Cada carro usa massa, potência e entre-eixos de fábrica.
-- **Salas online**: crie uma sala, chame os amigos e complete com bots. O online usa Supabase Realtime (presença + broadcast) e não tem tabelas no banco.
-- **Controles**: ◀ ▶ do lado esquerdo, freio e acelerador do lado direito.
+- **Pista** de 1,1 km, adaptada da rede viária da Unicamp. O cenário inclui nove modelos feitos no Blender a partir de referências da arquitetura local.
+- **Controles** WASD ou setas. C alterna entre a câmera de perseguição e o cockpit. No celular, use os botões da tela.
+- **Salas online** usam presença e broadcast no Supabase Realtime. O modo de treino pode ser jogado com bots.
+- **Versões** aparecem na abertura. A cada publicação, avance um décimo em `GAME_VERSION` no `index.html` (1.0, 1.1, 1.2).
 
-## Rodar local
+## Desenvolvimento
 
-Qualquer servidor estático serve:
+Sirva o diretório com um servidor estático, por exemplo `python -m http.server 8000`, e abra `http://localhost:8000`.
 
-```bash
-python3 -m http.server 8000
-```
+`build-campus.py` gera os modelos GLB no Blender. `node build-layout.cjs` calcula a implantação e a folga junto ao meio-fio. `build-course.py` monta a cena editável com o circuito, os carros, a vegetação e a câmera animada. Execute os scripts Python pelo Blender em modo background. Os scripts gravam as cenas e imagens na pasta de entrega deste projeto.
 
-Depois é só abrir http://localhost:8000.
-
-## Arquivos
-
-| Arquivo | O que é |
-|---|---|
-| `index.html` | o jogo inteiro (Three.js r128) |
-| `campus.json` | pista, ruas e prédios da Unicamp (OSM) |
-| `cars/*.glb` | modelos 3D dos carros |
-| `js/GLTFLoader.js` | carregador de GLB do Three.js r128 |
-| `js/supabase.min.js` | supabase-js v2 (salas online) |
-
-Mapa © colaboradores do OpenStreetMap (ODbL).
+Traçado e plantas de fundo © [colaboradores do OpenStreetMap](https://www.openstreetmap.org/copyright). Mapa de referência da [Unicamp](https://www2.unicamp.br/unicamp/mapas/). As fotos serviram de referência para modelar a geometria e os materiais.
