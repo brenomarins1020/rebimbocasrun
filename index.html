@@ -44,6 +44,7 @@ canvas#g{position:fixed;inset:0;width:100%;height:100%;display:block}
 .btn:disabled{opacity:.45}
 .btn:focus-visible,input:focus,button:focus-visible{outline:3px solid var(--tn);outline-offset:2px}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.bar .btn{flex:1 1 160px}
+#playbar{margin-top:auto;padding-top:10px}.net-dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:#9aa3b2;margin:0 9px 2px 0;vertical-align:middle;box-shadow:0 0 0 3px rgba(255,255,255,.35)}#rnew.live .net-dot{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.35),0 0 10px #22c55e}
 #title{align-items:center;justify-content:center;text-align:center;cursor:pointer;background:linear-gradient(180deg,rgba(29,78,216,.92),rgba(29,78,216,.55) 55%,rgba(12,19,48,.75))}
 .logo{position:relative;display:inline-flex;flex-direction:column;align-items:center}
 .logo .lion{width:96px;height:96px}
@@ -249,15 +250,15 @@ tr.me td{font-weight:700}
   <p class="say" id="rsay"></p>
   <ul class="list" id="rlist"></ul>
   <div class="grow"></div>
-  <div class="bar"><button class="btn vm" id="rnew">Criar sala</button><button class="btn az" id="rsolo">Treinar sozinho</button><button class="btn" id="room-ranking">Ranking</button></div>
   <div class="bar"><button class="btn" id="home">Início</button><button class="btn" id="rback" style="flex:0 1 auto;min-height:44px;font-size:16px">← Trocar carro</button></div>
+  <div class="bar" id="playbar"><button class="btn vm" id="rnew"><span class="net-dot" aria-hidden="true"></span>Jogar online</button><button class="btn az" id="rsolo">Jogar offline</button></div>
 </div></div>
 
 <div class="scr" id="wait" hidden><div class="panel">
   <div class="head"><svg class="lion" aria-hidden="true"><use href="#leao"/></svg><h2 id="wtitle">Sala</h2></div>
   <p class="say" id="winfo"></p>
   <ul class="list" id="wlist"></ul>
-  <div class="card row" id="hostbox"><label class="chk"><input type="checkbox" id="fill" checked> Completar com bots</label><span class="grow"></span><span class="mut">Voltas</span><div class="seg" id="laps"><button data-v="1" class="on">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+  <div class="card row" id="hostbox"><span class="grow"></span><span class="mut">Voltas</span><div class="seg" id="laps"><button data-v="1" class="on">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
   <div class="grow"></div>
   <div class="bar"><button class="btn vm" id="wgo">Largar!</button><button class="btn" id="wleave">Sair</button></div>
 </div></div>
@@ -691,7 +692,7 @@ function startRace(humans,mySlot,nb,laps,g,entries=[],launchAt=0){
     const q=p.presence||{},k=num(q.k,0,NK)|0;
     remote.set(p.peer,addCar({kind:'net',k,col:CARS[k].hex,name:String(q.n||'Amigo').slice(0,12)},slot));
   }
-  botList(nb,g,mode==='solo'?[myCar]:[]).forEach((o,b)=>{
+  botList(nb,mode==='online'&&myRoom?myRoom:g,mode==='solo'?[myCar]:[]).forEach((o,b)=>{
     addCar(Object.assign(o,{kind:isHost?'bot':'netbot',skill:.9+((b*37)%10)/100,off:((b*53)%7-3)*.8}),humans+b);
   });
   clock=0;gridLaunchAt=launchAt;countT=launchAt?Math.max(0,(launchAt-Date.now())/1000):GRID_COUNT;state='count';lastCount='';lastSign=-1;
@@ -1036,7 +1037,6 @@ async function drawLeaderboard(){
 function openLeaderboard(back,laps){
   rankingBack=back;leaderboardLaps=laps;show('leaders');drawLeaderboard();
 }
-$('room-ranking').onclick=()=>openLeaderboard('rooms',1);
 $('result-ranking').onclick=()=>openLeaderboard('res',LAPS);
 $('rank-back').onclick=()=>show(rankingBack);
 $('rank-laps').onclick=e=>{
@@ -1058,10 +1058,11 @@ function roomList(){const m=new Map();if(!room)return m;
 let rsayLine='';
 function openRooms(){state='rooms';rsayLine=pick(LEAO.rooms);show('rooms');renderRooms()}
 function renderRooms(){
-  if(!room){$('rsay').innerHTML='<b>Leão:</b> '+(roomTried?'Online não conectou. Confere a internet e recarrega.':'Conectando… calma aí.');$('rnew').disabled=true;$('rlist').innerHTML='';return}
-  $('rnew').disabled=false;const L=[...roomList().values()];
-  $('rsay').innerHTML='<b>Leão:</b> '+esc(L.length?rsayLine:'Ninguém aqui ainda. Cria uma sala e chama a galera.');
-  $('rlist').innerHTML=L.map(r=>`<li class="tap" data-id="${esc(r.id)}"><b>Sala de ${esc(r.host)}</b><em>${r.n}/${MAXP} ${r.racing?'<span class="pill">correndo</span>':'· esperando'}</em></li>`).join('')}
+  if(!room){$('rsay').innerHTML='<b>Leão:</b> '+(roomTried?'Online não conectou. Confere a internet e recarrega.':'Conectando… calma aí.');$('rnew').disabled=true;$('rnew').classList.remove('live');setHtml('rlist','');return}
+  $('rnew').disabled=false;$('rnew').classList.add('live');const L=[...roomList().values()];
+  setHtml('rsay','<b>Leão:</b> '+esc(L.length?rsayLine:'Ninguém aqui ainda. Toca em Jogar online e chama a galera.'));
+  setHtml('rlist',L.map(r=>`<li class="tap" data-id="${esc(r.id)}"><b>Sala de ${esc(r.host)}</b><em>${r.n}/${MAXP} ${r.racing?'<span class="pill">correndo</span>':'· esperando'}</em></li>`).join(''))}
+function setHtml(id,h){const el=$(id);if(el.dataset.h!==h||el.innerHTML!==el.dataset.n){el.innerHTML=h;el.dataset.h=h;el.dataset.n=el.innerHTML}}
 $('rlist').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const r=roomList().get(li.dataset.id);if(!r||r.racing||r.n>=MAXP)return;joinRoom(r.id,false)};
 function joinRoom(id,host){myRoom=id;isHost=host;mode='online';state='wait';send({n:myName(),k:myCar,rm:id,host,st:'wait',g:null,x:null,b:null});$('winfo').dataset.l='';openWait()}
 function openWait(){show('wait');renderWait()}
@@ -1070,16 +1071,16 @@ function renderWait(){if(!room)return;
   const ps=peersIn(myRoom),host=ps.find(p=>p.sameTab?isHost:p.presence.host);
   if(!host){leaveRoom();openRooms();$('rsay').innerHTML='<b>Leão:</b> O dono da sala vazou. Típico.';return}
   hostPeer=host.peer;const hn=host.sameTab?myName():String(host.presence.n).slice(0,12);
-  styleHeading($('wtitle'),isHost?'Sua sala':'Sala de '+hn);
-  const humans=ps.slice(0,MAXP),nb=isHost&&$('fill').checked?MAXP-humans.length:0;
-  $('wlist').innerHTML=humans.map(p=>{const q=p.sameTab?{n:myName(),k:myCar}:p.presence;
+  {const t=isHost?'Sua sala':'Sala de '+hn;if($('wtitle').dataset.t!==t)styleHeading($('wtitle'),t)}
+  const humans=ps.slice(0,MAXP),nb=MAXP-humans.length;
+  setHtml('wlist',humans.map(p=>{const q=p.sameTab?{n:myName(),k:myCar}:p.presence;
     return `<li><span class="dot" style="background:${CARS[num(q.k,0,NK)|0].hex}"></span><b>${esc(String(q.n).slice(0,12))}</b>${p.sameTab?' <span class="mut">(você)</span>':''}<em>${esc(CARS[num(q.k,0,NK)|0].name)}${(p.sameTab?isHost:q.host)?' · dono':''}</em></li>`}).join('')+
-    Array.from({length:nb},()=>`<li style="opacity:.6"><span class="dot" style="background:#c9d6ff"></span>Bot<em>morador da casa</em></li>`).join('');
+    botList(nb,myRoom,[]).map(o=>`<li style="opacity:.75"><span class="dot" style="background:${o.col}"></span><b>${esc(o.name)}</b><em>bot · ${esc(CARS[o.k].name)}</em></li>`).join(''));
   if(!$('winfo').dataset.l)$('winfo').dataset.l=pick(isHost?LEAO.host:LEAO.wait);
-  $('winfo').innerHTML='<b>Leão:</b> '+esc($('winfo').dataset.l);
+  setHtml('winfo','<b>Leão:</b> '+esc($('winfo').dataset.l));
   $('hostbox').hidden=!isHost;$('wgo').hidden=!isHost}
 function hostStart(){const ids=peersIn(myRoom).slice(0,MAXP).map(p=>p.peer).filter(x=>x!==myPeer()).sort();ids.unshift(myPeer());
-  const nb=$('fill').checked?MAXP-ids.length:0,laps=+document.querySelector('#laps .on').dataset.v,g=Math.random().toString(36).slice(2,10).padEnd(6,'0');
+  const nb=MAXP-ids.length,laps=+document.querySelector('#laps .on').dataset.v,g=Math.random().toString(36).slice(2,10).padEnd(6,'0');
   const goAt=Date.now()+GRID_COUNT*1000+650;
   seenG.add(g);send({st:'race',g,gr:ids,nb,lp:laps,ver:GAME_VERSION,goAt});startRace(ids.length,0,nb,laps,g,ids,goAt)}
 function watchHost(){if(!room||!myRoom||isHost)return;
@@ -1195,7 +1196,6 @@ $('rnew').onclick=()=>joinRoom(Math.random().toString(36).slice(2,9).padEnd(6,'0
 $('rsolo').onclick=()=>{mode='solo';isHost=true;startRace(1,0,5,1,'solo'+Date.now())};
 $('wgo').onclick=hostStart;
 $('wleave').onclick=()=>{leaveRoom();openRooms()};
-$('fill').onchange=renderWait;
 $('laps').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('laps').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
 $('again').onclick=()=>{if(mode==='online'){clearCars();state='wait';send({st:'wait',g:null,x:null,b:null});openWait()}else startRace(1,0,5,LAPS,'solo'+Date.now())};
 $('resx').onclick=()=>{if(mode==='online')leaveRoom();clearCars();openRooms()};
