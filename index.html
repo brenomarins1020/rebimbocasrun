@@ -588,7 +588,8 @@ function physics(c,inp,dt){
   if(c.kind==='me'){
     /* direção do jogador menos sensível: vira devagar, volta ao centro mais rápido e perde ângulo com a velocidade */
     const want=inp.s*smax*(1-.38*THREE.MathUtils.clamp((v-7)/23,0,1)),back=Math.abs(want)<Math.abs(c.steer)||want*c.steer<0;
-    c.steer+=(want-c.steer)*Math.min(1,dt*(back?9:4.2));
+    /* soltou o botão: as rodas voltam ao centro na hora e o carro para de virar */
+    c.steer=inp.s===0?c.steer*Math.exp(-dt*80):c.steer+(want-c.steer)*Math.min(1,dt*(back?14:4.2));
   }else c.steer+=(inp.s*smax-c.steer)*Math.min(1,dt*24);
   const grip=s.mu*ARCADE_GRIP*G;
   const reverse=inp.b&&!inp.g&&!inp.hold&&c.vx<.5;
