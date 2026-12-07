@@ -500,39 +500,18 @@ const carShadow=tex(64,64,(ctx,w,h)=>{
   gradient.addColorStop(0,'#000a');gradient.addColorStop(.60,'#0008');gradient.addColorStop(1,'#0000');
   ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);
 });
-const sharedRim=new THREE.Group();
-{
-  const alloy=new THREE.MeshPhongMaterial({color:'#bfcad4',shininess:90,specular:'#e2ebf5'});
-  const inset=new THREE.MeshPhongMaterial({color:'#282c33',shininess:55});
-  const barrel=new THREE.Mesh(new THREE.CylinderGeometry(.232,.232,.021,40),inset);
-  barrel.rotation.x=Math.PI/2;sharedRim.add(barrel);
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(.222,.012,8,44),alloy);ring.position.z=.018;sharedRim.add(ring);
-  for(let i=0;i<10;i++){
-    const a=i*Math.PI/5;
-    const blade=new THREE.Mesh(new THREE.BoxGeometry(.157,.028,.01),alloy);
-    blade.position.set(Math.cos(a)*.129,Math.sin(a)*.129,.025);blade.rotation.z=a+.26;
-    sharedRim.add(blade);
-  }
-  const cap=new THREE.Mesh(new THREE.SphereGeometry(.051,16,10),alloy);cap.scale.z=.28;cap.position.z=.038;sharedRim.add(cap);
-}
-function addMatchedRims(g,type){
-  const c=CARS[type], bounds=new THREE.Box3().setFromObject(g),width=bounds.max.x-bounds.min.x;
-  for(const side of [-1,1])for(const axle of [-1,1]){
-    const wheel=new THREE.Group(),face=sharedRim.clone(true);
-    wheel.position.set(side*width*.456,.305,axle*c.len*.304);
-    const hub=new THREE.Group();face.rotation.y=side*Math.PI/2;hub.add(face);wheel.add(hub);wheel.userData.front=axle>0;g.wheels.push(wheel);g.add(wheel);
-  }
-}
-
 const MODELS=[];
 function loadModels(onp){const ld=new THREE.GLTFLoader();let done=0;
-  return Promise.all(CARS.map((c,k)=>new Promise(res=>ld.load('cars/'+c.file+'.glb?v='+GAME_VERSION,g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh){const t=m.material.map;m.material=new THREE.MeshPhongMaterial({map:t,color:c.tint||'#f5f5f5',specular:'#2e333c',shininess:49});if(t){t.anisotropy=Math.min(16,R.capabilities.getMaxAnisotropy());t.generateMipmaps=true}}});
+  return Promise.all(CARS.map((c,k)=>new Promise(res=>ld.load('cars/'+c.file+'.glb?v='+GAME_VERSION,g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh){const om=m.material,t=om.map,nm=om.name||'';m.material=t?new THREE.MeshPhongMaterial({map:t,color:c.tint||'#f5f5f5',specular:'#2e333c',shininess:49}):new THREE.MeshPhongMaterial({color:om.color,specular:/rim/.test(nm)?'#f4f8ff':/disc/.test(nm)?'#9aa0a8':'#1c1c1c',shininess:/rim/.test(nm)?120:/disc/.test(nm)?70:6});if(t){t.anisotropy=Math.min(16,R.capabilities.getMaxAnisotropy());t.generateMipmaps=true}}});
     o.rotation.y=c.rot==null?Math.PI/2:c.rot;o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),sc=c.len/Math.max(sz.x,sz.z);
     const w=new THREE.Group();w.add(o);o.scale.setScalar(sc);o.position.set(-(b.min.x+b.max.x)/2*sc,-b.min.y*sc,-(b.min.z+b.max.z)/2*sc);MODELS[k]=w;onp&&onp(++done);res()},undefined,()=>{onp&&onp(++done);res()}))))}
 function makeCar(type){
   const g=new THREE.Group(),c=CARS[type],L=c.len;g.wheels=[];
   const box=(w,h,l,x,y,z,mat)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),mat);b.position.set(x,y,z);g.add(b);return b};
-  if(MODELS[type]){g.add(MODELS[type].clone());if(c.file==='buzz'||c.file==='peta')addMatchedRims(g,type)}
+  if(MODELS[type]){const body=MODELS[type].clone();g.add(body);g.updateMatrixWorld(true);
+    /* rodas modeladas no Blender (wheel_FL/FR/RL/RR): pivô de esterço + grupo de giro */
+    const ws=[];body.traverse(n=>{if(/^wheel_[FR][LR]$/.test(n.name))ws.push(n)});
+    for(const n of ws){const piv=new THREE.Group(),spin=new THREE.Group(),p=new THREE.Vector3();n.getWorldPosition(p);piv.position.copy(p);piv.add(spin);g.add(piv);piv.updateMatrixWorld(true);spin.attach(n);piv.userData.front=n.name[6]==='F';g.wheels.push(piv)}}
   else{const m=new THREE.MeshLambertMaterial({color:c.hex}),dark=new THREE.MeshLambertMaterial({color:'#16204A'}),hl=new THREE.MeshBasicMaterial({color:'#fff6cf'}),tl=new THREE.MeshBasicMaterial({color:'#ff2a2a'}),hh=c.h>.7?1.2:1;
     box(1.75,.62*hh,L,0,.7*hh,0,m);box(1.6,.55*hh,L*.5,0,1.28*hh,-.2,dark);box(1.62,.07,L*.48,0,1.58*hh,-.2,m);
     const wg=new THREE.CylinderGeometry(.38,.38,.3,12),wm=new THREE.MeshLambertMaterial({color:'#121212'});

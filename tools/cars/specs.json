@@ -1,0 +1,6 @@
+{"rod":["rod_raw",{"len":4.43,"tire_d":0.652,"tire_w":0.205,"rim_in":16,"spokes":5,"style":"twin","rim":"#cfd3d9"}],
+"buzz":["buzz_raw",{"len":4.07,"tire_d":0.632,"tire_w":0.205,"rim_in":16,"spokes":10,"style":"single","rim":"#d0d4da"}],
+"peta":["peta_meshy",{"len":4.27,"tire_d":0.637,"tire_w":0.205,"rim_in":17,"spokes":5,"style":"split","rim":"#d3d7dc","rim2":"#2a2d32"}],
+"koba":["koba_raw",{"len":3.83,"tire_d":0.622,"tire_w":0.185,"rim_in":15,"spokes":8,"style":"single","rim":"#1b1c1f","rim2":"#1b1c1f"}],
+"geraldo":["geraldo_raw",{"len":4.02,"tire_d":0.603,"tire_w":0.185,"rim_in":15,"spokes":6,"style":"twin","rim":"#cdd1d7"}],
+"luizinho":["luizinho_dk",{"len":4.7,"tire_d":0.776,"tire_w":0.265,"rim_in":17,"spokes":6,"style":"wide","rim":"#c3c8cf"}]}
