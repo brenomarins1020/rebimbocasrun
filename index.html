@@ -391,6 +391,45 @@ function terrainAt(x,z){
   return surface;
 }
 
+/* Institutos grandes: cada um cresce o máximo que cabe sem encostar em rua nenhuma
+   (até 2,6x na planta) e fica com o dobro da altura. O contorno vira parede. */
+const LANDMARK_HEIGHT=1.6,LANDMARK_WALLS=[];
+function growLandmarks(landmarks,roads){
+  const all=[];P.forEach((p,i)=>{const q=P[(i+1)%N];all.push([p.x,p.z,q.x,q.z,ROADW+4.2])});
+  const gap=(x,z,segs)=>{let m=1e9;for(const [ax,az,bx,bz,w] of segs){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1,u=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/l));m=Math.min(m,Math.hypot(x-ax-u*dx,z-az-u*dz)-w)}return m};
+  const placed=[];
+  for(const l of landmarks){
+    const base=l.shape.map(([x,z])=>[x-l.x,z-l.z]),half=Math.max(...base.map(([x,z])=>Math.hypot(x,z)));
+    const segs=all.filter(([ax,az,bx,bz])=>Math.min(Math.hypot(ax-l.x,az-l.z),Math.hypot(bx-l.x,bz-l.z))<half*2.6+60);
+    let nx=0,nz=0,nd=1e9;for(const p of P){const d=Math.hypot(p.x-l.x,p.z-l.z);if(d<nd){nd=d;nx=(l.x-p.x)/d;nz=(l.z-p.z)/d}}
+    const fits=(f,cx,cz)=>placed.every(o=>Math.hypot(o.x-cx,o.z-cz)>o.r+half*f+3)&&base.every(([x,z],i)=>{const [x2,z2]=base[(i+1)%base.length],n=Math.ceil(Math.hypot(x2-x,z2-z)*f/1.5);
+      for(let j=0;j<n;j++){const t=j/n;if(gap(cx+(x+(x2-x)*t)*f,cz+(z+(z2-z)*t)*f,segs)<0)return false}return true});
+    let f=1,cx=l.x,cz=l.z;
+    for(let t=1.05;t<=2.6001;t+=.05){let ok=false;
+      for(const k of [0,.5,1,1.5]){const sx=l.x+nx*(t-1)*half*k,sz=l.z+nz*(t-1)*half*k;if(fits(t,sx,sz)){f=t;cx=sx;cz=sz;ok=true;break}}
+      if(!ok)break}
+    l.grow=f;l.x=cx;l.z=cz;l.shape=base.map(([x,z])=>[cx+x*f,cz+z*f]);
+    placed.push({x:cx,z:cz,r:half*f});
+    LANDMARK_WALLS.push({x:cx,z:cz,r:half*f,p:l.shape});
+  }
+}
+function hitLandmarks(c){
+  const fx=Math.sin(c.h),fz=Math.cos(c.h),reach=c.spec.len/2-.9;
+  for(const w of LANDMARK_WALLS){
+    if(Math.abs(c.x-w.x)>w.r+4||Math.abs(c.z-w.z)>w.r+4)continue;
+    const p=w.p,area=p.reduce((a,[x,z],i)=>{const [x2,z2]=p[(i+1)%p.length];return a+x*z2-x2*z},0),sg=area>0?1:-1;
+    let best=null;
+    for(const k of [-1,0,1]){const px=c.x+fx*k*reach,pz=c.z+fz*k*reach;let mx=-1e9,nx=0,nz=0;
+      for(let i=0;i<p.length;i++){const [ax,az]=p[i],[bx,bz]=p[(i+1)%p.length];let ex=bx-ax,ez=bz-az;const el=Math.hypot(ex,ez)||1;
+        const ox=-ez/el*sg*-1,oz=ex/el*sg*-1,d=(px-ax)*ox+(pz-az)*oz;if(d>mx){mx=d;nx=ox;nz=oz}}
+      const pen=1.05-mx;if(pen>0&&(!best||pen>best.pen))best={pen,nx,nz}}
+    if(!best)continue;
+    c.x+=best.nx*best.pen;c.z+=best.nz*best.pen;
+    let wx=fx*c.vx+fz*c.vy,wz=fz*c.vx-fx*c.vy;const vn=wx*best.nx+wz*best.nz;
+    if(vn<0){wx-=1.3*vn*best.nx;wz-=1.3*vn*best.nz;wx*=.72;wz*=.72;c.vx=wx*fx+wz*fz;c.vy=wx*fz-wz*fx;c.r*=.5;
+      if(c===me&&vn<-3){buzz([30,30,50]);if(vn<-9)c.spin=.5}}
+  }
+}
 function buildWorld(d,layout,models,pavement){
   const scale=([x,z])=>[x*MAP_SCALE,z*MAP_SCALE];
   {const st=TRACK_START%d.track.length;P=d.track.slice(st).concat(d.track.slice(0,st)).map(scale).map(([x,z])=>({x,z}))}N=P.length;
@@ -400,6 +439,7 @@ function buildWorld(d,layout,models,pavement){
   prepareTerrain(P,pavement.sideRoads);
   const curveWindow=4;
   for(let i=0;i<N;i++){const a=T[(i-curveWindow+N)%N],b=T[(i+curveWindow)%N];K.push(Math.acos(THREE.MathUtils.clamp(a.x*b.x+a.z*b.z,-1,1))/(2*curveWindow*TRACK_STEP))}
+  growLandmarks(layout.landmarks,d.roads);
   for(const landmark of layout.landmarks)d.blds.push({p:landmark.shape,h:0,hidden:true});
   worldBox=layout.mapBox;miniRoads=pavement.sideRoads;
   for(const landmark of layout.landmarks){
@@ -409,7 +449,7 @@ function buildWorld(d,layout,models,pavement){
     model.userData.landmark=landmark.slug;
     model.position.set(landmark.x,.025,landmark.z);
     model.rotation.y=landmark.angle;
-    model.scale.set(landmark.scale,landmark.heightScale,landmark.scale);
+    model.scale.set(landmark.scale*landmark.grow,landmark.heightScale*Math.max(LANDMARK_HEIGHT,landmark.grow*1.15),landmark.scale*landmark.grow);
     model.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true}});
     S.add(model);
   }
@@ -790,7 +830,7 @@ function step(dt,elapsed=dt){
   const go=state!=='count',sub=4,h=dt/sub,targetLaps=LAPS;
   for(const c of cars){if(c.kind==='net'||c.kind==='netbot')continue;
     const inp=!go||c.fin?{g:0,b:1,s:0,hold:1}:c.kind==='me'?input():botDrive(c);
-    const prev=c.lap;for(let i=0;i<sub;i++){physics(c,inp,h);locate(c,go&&!c.fin)}
+    const prev=c.lap;for(let i=0;i<sub;i++){physics(c,inp,h);hitLandmarks(c);locate(c,go&&!c.fin)}
     if(c.kind==='bot'&&go&&!c.fin){c.stuck=Math.abs(c.vx)<1.5?(c.stuck||0)+dt:0;if(c.stuck>2.5){placeAt(c,(c.idx+3)%N,0);c.stuck=0}}
     if(go&&!c.fin&&c.lap>prev){
       if(c.lap===0&&!c.lapStart)c.lapStart=clock;
