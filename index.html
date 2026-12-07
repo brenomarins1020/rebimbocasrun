@@ -44,6 +44,9 @@ canvas#g{position:fixed;inset:0;width:100%;height:100%;display:block}
 .btn:disabled{opacity:.45}
 .btn:focus-visible,input:focus,button:focus-visible{outline:3px solid var(--tn);outline-offset:2px}
 .bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.bar .btn{flex:1 1 160px}
+#playbar .btn{white-space:nowrap;font-size:clamp(16px,4.6vw,24px)}
+.hback{flex:none;position:relative;z-index:2;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:var(--az);font:700 26px/1 "Baloo 2",sans-serif;box-shadow:0 4px 0 var(--sd);cursor:pointer;display:grid;place-items:center;padding:0 0 3px}.hback:active{transform:translateY(2px)}
+.enter{margin-left:10px;border:0;border-radius:999px;background:var(--vd,#16a34a);color:#fff;font:400 17px "Titan One","Baloo 2",sans-serif;padding:8px 18px;box-shadow:0 4px 0 #0f6b32;cursor:pointer;white-space:nowrap}.enter:active{transform:translateY(2px);box-shadow:0 2px 0 #0f6b32}.enter:disabled{background:#9aa3b5;box-shadow:0 4px 0 #6b7385;cursor:default}
 .kill{margin-left:8px;border:0;border-radius:999px;background:var(--vm);color:#fff;font:700 13px "Baloo 2",sans-serif;padding:3px 10px;cursor:pointer}
 #playbar{margin-top:auto;padding-top:10px}.net-dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:#9aa3b2;margin:0 9px 2px 0;vertical-align:middle;box-shadow:0 0 0 3px rgba(255,255,255,.35)}#rnew.live .net-dot{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.35),0 0 10px #22c55e}
 #title{align-items:center;justify-content:center;text-align:center;cursor:pointer;background:linear-gradient(180deg,rgba(29,78,216,.92),rgba(29,78,216,.55) 55%,rgba(12,19,48,.75))}
@@ -81,7 +84,7 @@ input[type=text]{font:inherit;font-size:17px;padding:10px 16px;border-radius:999
 .chk{display:flex;align-items:center;gap:10px;min-height:44px}.chk input{width:22px;height:22px;accent-color:#E11D2E}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
 #pos{position:absolute;left:calc(14px + var(--sl));top:calc(10px + var(--st));background:var(--az);color:#fff;border-bottom:5px solid var(--vm);border-radius:20px;padding:2px 16px 0;font-family:"Titan One","Baloo 2",sans-serif;font-weight:400;font-size:clamp(38px,7.6vw,58px);line-height:1.12;padding:4px 22px 1px;border-bottom-width:6px}
-#arrivals{position:absolute;left:calc(14px + var(--sl));top:calc(92px + var(--st));margin:0;padding:8px 14px 8px 34px;background:rgba(15,26,61,.82);color:#fff;border-radius:16px;font:700 14px/1.45 "Baloo 2",sans-serif;max-width:46vw}#arrivals b{color:#ffd166}#arrivals .me{color:#7dd3fc}
+#arrivals{position:absolute;left:calc(14px + var(--sl));top:calc(92px + var(--st));margin:0;padding:6px 12px 6px 32px;background:rgba(15,26,61,.82);color:#fff;border-radius:16px;font:700 13px/1.4 "Baloo 2",sans-serif;max-width:40vw;white-space:nowrap;overflow:hidden}#arrivals{counter-reset:pos;list-style:none;padding-left:12px}#arrivals li{overflow:hidden;text-overflow:ellipsis;counter-increment:pos}#arrivals li::before{content:counter(pos) 'º';display:inline-block;min-width:26px;color:#ffd166;font-weight:800}#arrivals b{color:#ffd166}#arrivals .me{color:#7dd3fc;background:rgba(125,211,252,.16);border-radius:8px;margin:0 -6px;padding:0 6px}#arrivals .you{color:#7dd3fc}#arrivals .mut{color:#9fb0d0;font-weight:600}
 #pos small{font-size:.5em;opacity:.8}
 #lap{position:absolute;right:calc(14px + var(--sr));top:calc(12px + var(--st));background:#fff;border-radius:999px;padding:4px 14px;font-weight:800;font-size:16px;box-shadow:0 4px 0 var(--sd)}
 #spd{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sb));background:#fff;border-radius:22px;padding:4px 18px 2px;font-weight:800;font-size:clamp(26px,5vw,36px);text-align:center;line-height:1;box-shadow:0 5px 0 var(--sd)}
@@ -250,11 +253,10 @@ tr.me td{font-weight:700}
 </div></div>
 
 <div class="scr" id="rooms" hidden><div class="panel">
-  <div class="head"><svg class="lion" aria-hidden="true"><use href="#leao"/></svg><h2>Salas</h2></div>
+  <div class="head"><button class="hback" id="rback" aria-label="Voltar">←</button><svg class="lion" aria-hidden="true"><use href="#leao"/></svg><h2>Salas</h2></div>
   <p class="say" id="rsay"></p>
   <ul class="list" id="rlist"></ul>
   <div class="grow"></div>
-  <div class="bar"><button class="btn" id="home">Início</button><button class="btn" id="rback" style="flex:0 1 auto;min-height:44px;font-size:16px">← Trocar carro</button></div>
   <div class="bar" id="playbar"><button class="btn vm" id="rnew"><span class="net-dot" aria-hidden="true"></span>Jogar online</button><button class="btn az" id="rsolo">Jogar offline</button></div>
 </div></div>
 
@@ -296,7 +298,7 @@ tr.me td{font-weight:700}
 <script>
 {
 const $=id=>document.getElementById(id);
-const GAME_VERSION='1.5';
+const GAME_VERSION='1.6';
 $('version').textContent='v'+GAME_VERSION;
 function styleLettering(el,text){
   el.replaceChildren(...Array.from(text,ch=>{
@@ -490,6 +492,7 @@ function buildWorld(d,layout,models,pavement){
   const groundMaterial=color=>new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide});
   const tarmac=new THREE.MeshLambertMaterial({map:grain,side:THREE.DoubleSide});
   surface('asphalt',.045,tarmac);
+  smoothPath();
   const marking=new THREE.MeshLambertMaterial({color:'#e5bc54'});
   ribbon(-.20,-.09,.051,marking,10);ribbon(.09,.20,.051,marking,10);
   /* faixas brancas de bordo e o asfalto escurecido onde os pneus passam */
@@ -497,6 +500,7 @@ function buildWorld(d,layout,models,pavement){
   ribbon(-ROADW+.45,-ROADW+.62,.052,edge,10);ribbon(ROADW-.62,ROADW-.45,.052,edge,10);
   const wear=()=>new THREE.MeshBasicMaterial({color:'#17181a',transparent:true,opacity:.13,depthWrite:false});
   for(const o of [-5.6,-2.9,2.9,5.6])ribbon(o-.55,o+.55,.049,wear(),10);
+  racingLine();
   placeDirectionSigns(layout.landmarks);
   /* largada com pórtico Rebimbocas */
   {const chk=tex(64,16,x=>{for(let i=0;i<16;i++)for(let j=0;j<4;j++){x.fillStyle=(i+j)%2?'#0F1A3D':'#fff';x.fillRect(i*4,j*4,4,4)}});
@@ -540,12 +544,52 @@ function buildWorld(d,layout,models,pavement){
    ci.castShadow=true;S.add(ti,ci)}
   R.shadowMap.needsUpdate=true;
 }
-function ribbon(w0,w1,y,mat,vs,y1=y){const pos=[],uv=[],idx=[];let len=0;
-  for(let i=0;i<=N;i++){const k=i%N;if(i>0)len+=Math.hypot(P[k].x-P[i-1].x,P[k].z-P[i-1].z);
-    pos.push(P[k].x+NL[k].x*w0,y,P[k].z+NL[k].z*w0,P[k].x+NL[k].x*w1,y1,P[k].z+NL[k].z*w1);uv.push(0,len/vs,1,len/vs);
+/* Faixas pintadas seguem um caminho suavizado (tira os zigue-zagues dos dados das ruas) e
+   cada borda é desdobrada: nas curvas fechadas o lado de dentro não volta pra trás e não cruza
+   a si mesmo (antes formava triângulos nos encontros das ruas). */
+let PS=[],NS=[];
+function smoothPath(){PS=[];NS=[];
+  for(let i=0;i<N;i++){let x=0,z=0;for(let j=-4;j<=4;j++){const q=P[(i+j+N)%N];x+=q.x;z+=q.z}PS.push({x:x/9,z:z/9})}
+  for(let i=0;i<N;i++){const a=PS[(i-3+N)%N],b=PS[(i+3)%N];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;NS.push({x:tz,z:-tx,tx,tz})}}
+function offsetLine(w,lat){const out=new Array(N);let last=null;
+  /* começa num ponto de reta para o desdobramento não nascer dentro de uma curva */
+  let s0=0,best=1e9;for(let i=0;i<N;i++)if(K[i]<best){best=K[i];s0=i}
+  /* do lado de dentro da curva a borda não pode passar do centro da curva (raio local) */
+  const off=new Float32Array(N);for(let i=0;i<N;i++){const a=NS[(i-3+N)%N],b=NS[(i+3)%N],dx=b.tx-a.tx,dz=b.tz-a.tz,k=Math.hypot(dx,dz)/(6*TRACK_STEP),o=w+(lat?lat[i]:0);
+    const inside=(NS[i].x*dx+NS[i].z*dz)*o>0;off[i]=inside&&k>1e-4?Math.sign(o)*Math.min(Math.abs(o),.8/k):o}
+  const offS=off.map((_,i)=>{let m=off[i];for(let j=-3;j<=3;j++){const v=off[(i+j+N)%N];if(Math.abs(v)<Math.abs(m))m=v}return m});
+  for(let t=0;t<N;t++){const i=(s0+t)%N,n=NS[i],o=offS[i];let p={x:PS[i].x+n.x*o,z:PS[i].z+n.z*o};
+    if(last&&(p.x-last.x)*n.tx+(p.z-last.z)*n.tz<.04)p=last;out[i]=p;last=p}
+  return out}
+function ribbon(w0,w1,y,mat,vs,y1=y,lat=null,cols=null){const pos=[],uv=[],idx=[],col=[];let len=0;
+  const A=offsetLine(w0,lat),B=offsetLine(w1,lat);
+  for(let i=0;i<=N;i++){const k=i%N;if(i>0)len+=Math.hypot(PS[k].x-PS[i-1].x,PS[k].z-PS[i-1].z);
+    pos.push(A[k].x,y,A[k].z,B[k].x,y1,B[k].z);uv.push(0,len/vs,1,len/vs);if(cols)col.push(...cols[k],...cols[k]);
     if(i<N){const j=i*2;idx.push(j,j+1,j+2,j+1,j+3,j+2)}}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
-  mat.side=THREE.DoubleSide;const mesh=new THREE.Mesh(g,mat);mesh.receiveShadow=true;S.add(mesh);return mesh}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  if(cols)g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+  mat.side=THREE.DoubleSide;const mesh=new THREE.Mesh(g,mat);mesh.receiveShadow=!cols;S.add(mesh);return mesh}
+/* Linha de traçado: aberta-tangencia-aberta dentro da pista, colorida pelo grau da curva à frente
+   (verde = pé embaixo, amarelo = alivia, vermelho = freia). */
+function racingLine(){
+  const lim=ROADW-2.4,lat=new Float32Array(N),k=9;
+  for(let it=0;it<400;it++)for(let i=0;i<N;i++){let mx=0,mz=0;
+    for(let j=1;j<=k;j++)for(const q of [(i-j+N)%N,(i+j)%N]){mx+=PS[q].x+NS[q].x*lat[q];mz+=PS[q].z+NS[q].z*lat[q]}mx/=2*k;mz/=2*k;
+    const t=THREE.MathUtils.clamp((mx-PS[i].x)*NS[i].x+(mz-PS[i].z)*NS[i].z,-lim,lim);lat[i]+=(t-lat[i])*.7}
+  const L=offsetLine(0,lat),corner=new Float32Array(N),w=6;
+  for(let i=0;i<N;i++){const a=L[(i-w+N)%N],b=L[i],c=L[(i+w)%N];
+    let d=Math.atan2(c.x-b.x,c.z-b.z)-Math.atan2(b.x-a.x,b.z-a.z);d=Math.abs(Math.atan2(Math.sin(d),Math.cos(d)));
+    const len=Math.hypot(b.x-a.x,b.z-a.z)+Math.hypot(c.x-b.x,c.z-b.z)||1;corner[i]=Math.min(28,Math.sqrt(.70*ARCADE_GRIP*G/Math.max(d/len,1e-4)))}
+  /* frenagem: a velocidade boa num ponto respeita as curvas que vêm logo depois */
+  const want=Float32Array.from(corner);
+  for(let pass=0;pass<2;pass++)for(let t=N-1;t>=0;t--){const i=t,j=(t+1)%N,dist=Math.hypot(L[j].x-L[i].x,L[j].z-L[i].z);want[i]=Math.min(want[i],Math.sqrt(want[j]**2+2*9*dist))}
+  const G0=[.16,.86,.29],Y0=[1,.82,.1],R0=[.95,.16,.14],mix=(a,b,t)=>a.map((v,n)=>v+(b[n]-v)*t);
+  const cols=Array.from(want,v=>v>=24?G0:v>=17?mix(Y0,G0,(v-17)/7):mix(R0,Y0,THREE.MathUtils.clamp((v-11)/6,0,1)));
+  const chev=tex(64,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle='#fff';x.lineWidth=15;x.lineCap='round';x.lineJoin='round';
+    x.beginPath();x.moveTo(12,96);x.lineTo(32,58);x.lineTo(52,96);x.stroke();x.fillStyle='rgba(255,255,255,.35)';x.fillRect(26,0,12,h)});
+  chev.wrapT=THREE.RepeatWrapping;
+  ribbon(-.65,.65,.054,new THREE.MeshBasicMaterial({map:chev,vertexColors:true,transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),2.6,.054,lat,cols);
+  return {lat,want}}
 
 /* ---------- carros-mascote ---------- */
 const carShadow=tex(64,64,(ctx,w,h)=>{
@@ -886,8 +930,9 @@ let hudT=0;function hud(dt){if((hudT+=dt)<.1)return;hudT=0;const rk=ranking();
   $('lap').textContent=LAPS>1?`Volta ${Math.max(1,Math.min(me.lap+1,LAPS))}/${LAPS}`:fmt(me.fin||Math.max(0,clock-(me.lapStart||0)));
   $('spd').innerHTML=`${Math.round(Math.abs(me.vx)*3.6)}<small>km/h</small>`;
   /* ranking de chegada aparece assim que o primeiro cruza a linha */
-  const done=rk.filter(c=>c.fin);$('arrivals').hidden=!done.length||state==='done';
-  if(done.length)setHtml('arrivals',done.map(c=>`<li${c===me?' class="me"':''}>${dispName(c)} <b>${fmt(c.fin)}</b></li>`).join(''))}
+  /* ranking ao vivo: todo mundo em ordem, atualizando a cada décimo de segundo; quem chegou mostra o tempo */
+  $('arrivals').hidden=state==='done'||state==='count';
+  setHtml('arrivals',rk.map(c=>`<li${c===me?' class="me"':''}>${c===me?'<b class="you">Você</b>':dispName(c)}${c.fin?` <b>${fmt(c.fin)}</b>`:''}</li>`).join(''))}
 const mx=$('mini').getContext('2d');
 let miniRoads=[],miniBackground=null,routeSigns=[],lastSign=-1,miniPulse=0;
 let pavementSideRoads=null;
@@ -1132,7 +1177,7 @@ function send(p){if(room)room.presence(p).catch(()=>{})}
 const myPeer=()=>{const p=room&&room.peers().find(p=>p.sameTab);return p?p.peer:''};
 function peersIn(rm){return room?room.peers().filter(p=>p.sameTab?myRoom===rm:(p.presence&&p.presence.rm===rm&&typeof p.presence.n==='string')):[]}
 function roomList(){const m=new Map();if(!room)return m;
-  for(const p of room.peers()){if(p.sameTab)continue;const q=p.presence||{};if(!okId(q.rm)||typeof q.n!=='string')continue;
+  for(const p of room.peers()){if(p.sameTab)continue;const q=p.presence||{};if(!okId(q.rm)||typeof q.n!=='string'||q.ver!==GAME_VERSION)continue;
     const r=m.get(q.rm)||{id:q.rm,host:null,n:0,racing:false,who:[]};r.n++;const who={n:String(q.n).slice(0,12),c:CARS[num(q.k,0,NK)|0].hex,host:!!q.host};if(q.host){r.host=who.n;r.racing=q.st==='race';r.who.unshift(who)}else r.who.push(who);m.set(q.rm,r)}
   for(const [k,r] of m)if(!r.host)m.delete(k);return m}
 let rsayLine='';
@@ -1141,11 +1186,11 @@ function renderRooms(){
   if(!room){$('rsay').innerHTML='<b>Leão:</b> '+(roomTried?'Online não conectou. Confere a internet e recarrega.':'Conectando… calma aí.');$('rnew').disabled=true;$('rnew').classList.remove('live');setHtml('rlist','');return}
   $('rnew').disabled=false;$('rnew').classList.add('live');const L=[...roomList().values()];
   setHtml('rsay','<b>Leão:</b> '+esc(L.length?rsayLine:'Ninguém aqui ainda. Toca em Jogar online e chama a galera.'));
-  setHtml('rlist',L.map(r=>`<li class="tap" data-id="${esc(r.id)}"><div class="room-who"><b>Sala de ${esc(r.host)}</b><span>${r.who.map(w=>`<i><span class="dot" style="background:${w.c}"></span>${esc(w.n)}${w.host?' 👑':''}</i>`).join('')}${MAXP-r.n>0?`<i class="mut">+${MAXP-r.n} bots</i>`:''}</span></div><em>${r.n}/${MAXP} ${r.racing?'<span class="pill">correndo</span>':'· esperando'}${r.host.toLowerCase()===myName().toLowerCase()?` <button class="kill" data-kill="${esc(r.id)}" aria-label="Excluir sala">✕ excluir</button>`:''}</em></li>`).join(''))}
+  setHtml('rlist',L.map(r=>`<li class="tap" data-id="${esc(r.id)}"><div class="room-who"><b>Sala de ${esc(r.host)}</b><span>${r.who.map(w=>`<i><span class="dot" style="background:${w.c}"></span>${esc(w.n)}${w.host?' 👑':''}</i>`).join('')}${MAXP-r.n>0?`<i class="mut">+${MAXP-r.n} bots</i>`:''}</span></div><em>${r.n}/${MAXP} ${r.racing?'<span class="pill">correndo</span>':'· esperando'}${r.host.toLowerCase()===myName().toLowerCase()?` <button class="kill" data-kill="${esc(r.id)}" aria-label="Excluir sala">✕ excluir</button>`:''}</em><button class="enter" data-join="${esc(r.id)}"${r.racing||r.n>=MAXP?' disabled':''}>${r.racing?'Correndo':r.n>=MAXP?'Lotada':'Entrar'}</button></li>`).join(''))}
 function setHtml(id,h){const el=$(id);if(el.dataset.h!==h||el.innerHTML!==el.dataset.n){el.innerHTML=h;el.dataset.h=h;el.dataset.n=el.innerHTML}}
 $('rlist').onclick=e=>{const k=e.target.closest('[data-kill]');if(k){e.stopPropagation();send({kill:k.dataset.kill,n:myName()});setTimeout(()=>send({kill:null}),6000);return}
-  const li=e.target.closest('li[data-id]');if(!li)return;const r=roomList().get(li.dataset.id);if(!r||r.racing||r.n>=MAXP)return;joinRoom(r.id,false)};
-function joinRoom(id,host){myRoom=id;isHost=host;mode='online';state='wait';send({n:myName(),k:myCar,rm:id,host,st:'wait',g:null,x:null,b:null});$('winfo').dataset.l='';openWait()}
+  const j=e.target.closest('[data-join]');const li=j||e.target.closest('li[data-id]');if(!li)return;if(j)li.dataset.id=j.dataset.join;const r=roomList().get(li.dataset.id);if(!r||r.racing||r.n>=MAXP)return;joinRoom(r.id,false)};
+function joinRoom(id,host){myRoom=id;isHost=host;mode='online';state='wait';send({n:myName(),k:myCar,rm:id,host,st:'wait',g:null,x:null,b:null,ver:GAME_VERSION});$('winfo').dataset.l='';openWait()}
 function openWait(){show('wait');renderWait()}
 function leaveRoom(){myRoom=null;isHost=false;mode='solo';send({rm:null,host:null,st:'idle',g:null,x:null,b:null})}
 function renderWait(){if(!room)return;
@@ -1213,7 +1258,7 @@ const loadJs=src=>new Promise((res,rej)=>{const e=document.createElement('script
 async function sbRoom(){await loadJs('js/supabase.min.js');
   const sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:12}}});
   const id=Math.random().toString(36).slice(2,10),mine={},cbs=[],live={};let pres={},lastB=0,bq=null,tq=null,lastLobby='';
-  const ch=sb.channel('rebimbocas-run',{config:{presence:{key:id},broadcast:{self:false}}});
+  const ch=sb.channel('rebimbocas-run-v16',{config:{presence:{key:id},broadcast:{self:false}}});
   const fire=()=>cbs.forEach(f=>{try{f()}catch(e){}});
   ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();pres={};for(const k in st){const a=st[k];if(k!==id&&a&&a.length)pres[k]=a[a.length-1].s||{}}for(const k in live)if(!pres[k])delete live[k];fire()});
   ch.on('broadcast',{event:'p'},({payload:m})=>{if(!m||typeof m.id!=='string'||m.id===id||typeof m.s!=='object')return;live[m.id]={s:m.s,t:Date.now()};fire()});
@@ -1294,7 +1339,6 @@ $('tgo').onclick=()=>{startAudio();full();state='garage';renderCars();setGarage(
 $('gnext').onclick=()=>{save();if(room)send({n:myName(),k:myCar});openRooms()};
 $('rback').onclick=()=>{state='garage';show('garage')};
 function returnHome(){state='title';mascotClock=-1;mascotIndex=-1;show('title');refreshAccounts()}
-$('home').onclick=returnHome;
 $('garage-home').onclick=returnHome;
 $('rnew').onclick=()=>joinRoom(Math.random().toString(36).slice(2,9).padEnd(6,'0'),true);
 $('rsolo').onclick=()=>{mode='solo';isHost=true;startRace(1,0,5,1,'solo'+Date.now())};
