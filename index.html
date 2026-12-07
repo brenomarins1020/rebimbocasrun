@@ -543,7 +543,7 @@ const carShadow=tex(64,64,(ctx,w,h)=>{
 });
 const MODELS=[];
 function loadModels(onp){const ld=new THREE.GLTFLoader();let done=0;
-  return Promise.all(CARS.map((c,k)=>new Promise(res=>ld.load('cars/'+c.file+'.glb?v='+GAME_VERSION,g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh){const om=m.material,t=om.map,nm=om.name||'';m.material=t?new THREE.MeshPhongMaterial({map:t,color:c.tint||'#f5f5f5',specular:'#2e333c',shininess:49}):new THREE.MeshPhongMaterial({color:om.color,specular:/rim/.test(nm)?'#f4f8ff':/disc/.test(nm)?'#9aa0a8':'#1c1c1c',shininess:/rim/.test(nm)?120:/disc/.test(nm)?70:6});if(t){t.anisotropy=Math.min(16,R.capabilities.getMaxAnisotropy());t.generateMipmaps=true}}});
+  return Promise.all(CARS.map((c,k)=>new Promise(res=>ld.load('cars/'+c.file+'.glb?v='+GAME_VERSION+'-bl1',g=>{const o=g.scene;o.traverse(m=>{if(m.isMesh){const om=m.material,t=om.map,nm=om.name||'';m.material=t?new THREE.MeshPhongMaterial({map:t,color:c.tint||'#f5f5f5',specular:'#2e333c',shininess:49}):new THREE.MeshPhongMaterial({color:om.color,specular:/rim/.test(nm)?'#f4f8ff':/disc/.test(nm)?'#9aa0a8':'#1c1c1c',shininess:/rim/.test(nm)?120:/disc/.test(nm)?70:6});if(t){t.anisotropy=Math.min(16,R.capabilities.getMaxAnisotropy());t.generateMipmaps=true}}});
     o.rotation.y=c.rot==null?Math.PI/2:c.rot;o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),sz=b.getSize(new THREE.Vector3()),sc=c.len/Math.max(sz.x,sz.z);
     const w=new THREE.Group();w.add(o);o.scale.setScalar(sc);o.position.set(-(b.min.x+b.max.x)/2*sc,-b.min.y*sc,-(b.min.z+b.max.z)/2*sc);MODELS[k]=w;onp&&onp(++done);res()},undefined,()=>{onp&&onp(++done);res()}))))}
 function makeCar(type){
