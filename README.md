@@ -18,3 +18,7 @@ Traçado e plantas de fundo © [colaboradores do OpenStreetMap](https://www.open
 O ranking guarda o melhor tempo por piloto e quantidade de voltas neste navegador. Para ativar o ranking compartilhado, execute `supabase/ranking-v1.1.sql` no SQL Editor do Supabase. As RPCs expõem apenas os melhores tempos e aceitam resultados do cliente identificados pelo nome do piloto.
 
 Na v1.2, a corrida começa direto após a contagem sonora e o voo sobre o grid. É possível usar as ruas laterais e sair do asfalto. A calçada e a grama aplicam resistências diferentes, e as voltas são validadas pelos pontos do circuito em sequência.
+
+A v1.3 usa o mapa recortado ao redor do circuito. No teclado, Espaço ou Shift ativa o drift; no celular, segure Drift acima do acelerador enquanto vira. O pavimento é gerado por `uv run --no-project --with shapely python build-pavement.py`.
+
+Para ativar contas e o placar de pontos, execute `supabase/contas-v1.3.sql` no SQL Editor do projeto. A conta usa nome, senha com hash e sessão. O placar social recebe a colocação do cliente, guarda um resultado por conta e corrida e atribui 5, 3 ou 1 ponto ao pódio. Treino e corridas online entram na contagem de corridas concluídas.
