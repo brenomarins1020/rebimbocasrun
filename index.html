@@ -590,7 +590,25 @@ function racingLine(){
     x.beginPath();x.moveTo(12,96);x.lineTo(32,58);x.lineTo(52,96);x.stroke();x.fillStyle='rgba(255,255,255,.35)';x.fillRect(26,0,12,h)});
   chev.wrapT=THREE.RepeatWrapping;
   ribbon(-.65,.65,.054,new THREE.MeshBasicMaterial({map:chev,vertexColors:true,transparent:true,opacity:.85,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),2.6,.054,lat,cols);
+  turnSigns();
   return {lat,want}}
+/* Placas de seta suspensas em cima da pista antes de cada curva: dá pra ver de longe para que lado virar.
+   Amarela = curva média (uma seta), vermelha = curva fechada (duas setas). */
+function turnSigns(){
+  const hd=NS.map(n=>Math.atan2(n.tx,n.tz)),w=14,turn=new Float32Array(N);
+  for(let i=0;i<N;i++){let d=hd[(i+w)%N]-hd[(i-w+N)%N];turn[i]=Math.atan2(Math.sin(d),Math.cos(d))}
+  const tex2=(col,two)=>tex(256,128,(x,W,H)=>{x.fillStyle='#0f1a3d';rr(x,4,4,W-8,H-8,26);x.fill();x.lineWidth=8;x.strokeStyle='#fff';rr(x,8,8,W-16,H-16,22);x.stroke();
+    x.fillStyle=col;x.strokeStyle='#0f1a3d';x.lineWidth=6;x.lineJoin='round';
+    const chev=cx=>{x.beginPath();x.moveTo(cx+34,22);x.lineTo(cx-20,64);x.lineTo(cx+34,106);x.lineTo(cx+58,106);x.lineTo(cx+6,64);x.lineTo(cx+58,22);x.closePath();x.fill();x.stroke()};
+    if(two){chev(64);chev(132)}else chev(98)});
+  const mats={1:new THREE.MeshBasicMaterial({map:tex2('#ffd21f',false),transparent:true,side:THREE.DoubleSide}),2:new THREE.MeshBasicMaterial({map:tex2('#ff3b30',true),transparent:true,side:THREE.DoubleSide})};
+  const geo=new THREE.PlaneGeometry(6,3);let last=-1e9;
+  for(let i=0;i<N;i++){const a=Math.abs(turn[i]);if(a<.62||a<Math.abs(turn[(i+1)%N])||a<Math.abs(turn[(i-1+N)%N]))continue;/* pico da curva */
+    for(const back of [40,8]){const k=(i-back+N)%N;if(k-last<26&&k>last)continue;last=k;
+      const m=new THREE.Mesh(geo,mats[a>1.15?2:1]),h=hd[k];m.position.set(PS[k].x,6.2,PS[k].z);m.rotation.y=h+Math.PI;
+      if(turn[i]<0)m.scale.x=-1;/* seta para a direita */S.add(m);
+      const pole=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1.6,6),new THREE.MeshBasicMaterial({color:'#0f1a3d'}));pole.position.set(0,1.9,0);m.add(pole)}}
+}
 
 /* ---------- carros-mascote ---------- */
 const carShadow=tex(64,64,(ctx,w,h)=>{
