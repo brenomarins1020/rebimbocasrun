@@ -168,6 +168,31 @@ tr.me td{font-weight:700}
 #points-earned{margin:3px 0;color:#165c54;font-weight:800}
 #garage #roulette{height:clamp(96px,40vh,340px);min-height:95px}
 @media(max-height:530px){#title .logo .lion{display:none}#title .logo h1{font-size:clamp(30px,7vw,45px)}#title .btn.tap{min-height:37px}#title small{display:none}#garage #roulette{height:27vh;min-height:66px}#account-ranking ol{max-height:18vh}}
+
+#title{padding-bottom:calc(55px + var(--sb));gap:6px}
+#title .logo{animation:rebimbocas-jump 2.9s ease-in-out infinite;will-change:transform}
+@keyframes rebimbocas-jump{0%,100%{transform:translateX(-6px) rotate(-1deg)}25%{transform:translate(1px,-5px)}50%{transform:translateX(6px) rotate(1deg)}75%{transform:translate(-1px,-5px)}}
+#mascot-stage{width:min(375px,92vw);min-height:clamp(86px,15vh,122px);display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 0}
+#mascot-stage[data-side="right"]{flex-direction:row-reverse}
+#mascot-photo{width:clamp(82px,24vw,112px);height:clamp(78px,14vh,116px);object-fit:contain;filter:drop-shadow(0 5px 3px #12213c90);pointer-events:none}
+#mascot-photo.bounce{animation:mascot-bounce 1s ease-in-out 2}
+@keyframes mascot-bounce{0%,100%{transform:translateX(-5px) rotate(-4deg)}50%{transform:translate(5px,-8px) rotate(4deg)}}
+#mascot-thought{position:relative;min-width:0;flex:0 1 230px;text-align:left;background:#fff;color:#15254a;border-radius:24px;padding:8px 13px;font-size:clamp(13px,3.3vw,16px);line-height:1.17;box-shadow:0 4px 0 #abbce7}
+#mascot-name{display:block;color:#1d4ed8;margin-bottom:3px}
+#mascot-thought::before,#mascot-thought::after{content:"";position:absolute;background:white;border-radius:99px}
+#mascot-thought::before{left:-7px;bottom:14px;width:10px;height:10px}
+#mascot-thought::after{left:-15px;bottom:7px;width:6px;height:6px}
+#mascot-stage[data-side="right"] #mascot-thought::before{left:auto;right:-7px}
+#mascot-stage[data-side="right"] #mascot-thought::after{left:auto;right:-15px}
+#title-footer{position:absolute;bottom:calc(6px + var(--sb));left:0;right:0;color:#fff;line-height:1.12;text-align:center}
+#title-footer #race-total{display:inline-block;background:#182b48d9;color:#fff;border-radius:8px;padding:3px 7px;font-size:12px}
+#title-footer a{display:block;width:max-content;margin:2px auto 0;color:#f1f5ff;font-size:10px}
+#mini-wrap #spd{position:static;transform:none;margin:1px 0 0;padding:4px 11px 3px;font-size:22px;border-radius:14px;box-shadow:0 3px 0 #172a4b55}
+#mini-wrap #spd small{display:inline;font-size:11px;margin-left:3px;padding:0}
+.pad,.pad button{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#pl svg{width:37px;height:37px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:3.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+@media(max-height:530px){#mascot-stage{min-height:64px}#mascot-photo{height:62px}#title-footer{bottom:calc(3px + var(--sb))}#title{padding-bottom:calc(39px + var(--sb))}#mascot-thought{padding-block:5px}}
+@media(prefers-reduced-motion:reduce){#title .logo,#mascot-photo.bounce{animation:none}}
 </style>
 </head>
 <body>
@@ -184,13 +209,18 @@ tr.me td{font-weight:700}
 <canvas id="g"></canvas>
 
 <div class="scr" id="title" hidden><span id="version"></span>
-  <div class="logo"><svg class="lion" aria-hidden="true"><use href="#leao"/></svg><h1><span class="candy" data-t="Rebimbocas"><i>Rebimbocas</i></span><span class="candy red" data-t="Run"><i>Run</i></span></h1></div>
+  <div class="logo"><h1><span class="candy" data-t="Rebimbocas"><i>Rebimbocas</i></span><span class="candy red" data-t="Run"><i>Run</i></span></h1></div>
 
-  <div id="lion-quote" aria-live="off"></div>
-  <div id="race-total"></div>
+  <div id="mascot-stage">
+    <img id="mascot-photo" alt="Leão" src="mascotes/leao.png" draggable="false" width="112" height="116">
+    <div id="mascot-thought"><strong id="mascot-name">Leão</strong><span id="mascot-line">Quem largou os pratos na sala?</span></div>
+  </div>
   <button class="btn vm tap" id="tgo">Toque para jogar</button>
   <div id="account-ranking"><h2>Ranking de contas</h2><ol id="account-rows"></ol><p id="account-rank-status"></p></div>
-  <small>Traçado da Unicamp e cenário de corrida · mapa © colaboradores do OpenStreetMap</small>
+  <footer id="title-footer">
+    <div id="race-total"></div>
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">Mapa © OpenStreetMap</a>
+  </footer>
 </div>
 
 <div class="scr" id="garage" hidden><div class="panel">
@@ -211,7 +241,7 @@ tr.me td{font-weight:700}
     <button id="account-logout" class="btn" hidden>Sair da conta</button>
     <p id="account-status" role="status"></p>
   </details>
-  <div class="bar"><button class="btn vm" id="gnext">Continuar</button></div>
+  <div class="bar"><button class="btn" id="garage-home">← Início</button><button class="btn vm" id="gnext">Continuar</button></div>
 </div></div>
 
 <div class="scr" id="rooms" hidden><div class="panel">
@@ -247,12 +277,12 @@ tr.me td{font-weight:700}
   <div id="leader-list"><table><thead><tr><th>#</th><th>Piloto</th><th class="r">Melhor tempo</th></tr></thead><tbody id="leader-rows"></tbody></table></div>
   <div class="bar"><button class="btn" id="rank-back">Voltar</button></div>
 </div></div>
-<div id="hud" hidden><div id="pos"></div><div id="lap"></div><div id="spd"></div></div>
-<div id="mini-wrap" hidden><canvas id="mini" width="192" height="192" aria-label="Mapa do circuito"></canvas><div id="mini-destination"></div></div>
+<div id="hud" hidden><div id="pos"></div><div id="lap"></div></div>
+<div id="mini-wrap" hidden><canvas id="mini" width="192" height="192" aria-label="Mapa do circuito"></canvas><div id="mini-destination"></div><div id="spd" aria-label="Velocidade"></div></div>
 <div id="count" hidden><span></span></div>
 <div id="msg" hidden></div>
 <div id="top" hidden><button id="qt" aria-label="Sair da corrida">✕</button></div>
-<div class="pad" id="pl" hidden><button data-k="L" aria-label="esquerda">◀</button><button data-k="R" aria-label="direita">▶</button></div>
+<div class="pad" id="pl" hidden><button data-k="L" aria-label="Virar à esquerda"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M29 18H7m0 0 9-9m-9 9 9 9"/></svg></button><button data-k="R" aria-label="Virar à direita"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 18h22m0 0-9-9m9 9-9 9"/></svg></button></div>
 <div class="pad" id="pr" hidden><button data-k="D" class="drift" aria-label="Segurar para fazer drift">DRIFT</button><button data-k="B" aria-label="freio">▼</button><button data-k="G" class="g" aria-label="acelerar">▲</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -260,7 +290,7 @@ tr.me td{font-weight:700}
 <script>
 {
 const $=id=>document.getElementById(id);
-const GAME_VERSION='1.3';
+const GAME_VERSION='1.4';
 $('version').textContent='v'+GAME_VERSION;
 function styleLettering(el,text){
   el.replaceChildren(...Array.from(text,ch=>{
@@ -343,8 +373,8 @@ function prepareTerrain(track,roads){
       const key=i+','+j;if(!terrainCells.has(key))terrainCells.set(key,[]);terrainCells.get(key).push(seg);
     }
   };
-  track.forEach((p,i)=>{const q=track[(i+1)%track.length];add(p.x,p.z,q.x,q.z,ROADW,ROADW+3.5)});
-  for(const r of roads)for(let i=1;i<r.length;i++)add(...r[i-1],...r[i],3.60,3.60);
+  track.forEach((p,i)=>{const q=track[(i+1)%track.length];add(p.x,p.z,q.x,q.z,ROADW,ROADW+2.85)});
+  for(const r of roads)for(let i=1;i<r.length;i++)add(...r[i-1],...r[i],2.22,2.22);
   for(let i=0;i<16;i++)lapGates.push(Math.floor(i*track.length/16));
 }
 function terrainAt(x,z){
@@ -365,11 +395,11 @@ function buildWorld(d,layout,models,pavement){
   d={roads:d.roads.map(r=>r.map(scale)),blds:layout.buildings.map(b=>({...b,p:b.p.map(scale)})),
     labels:d.labels.map(l=>({...l,x:l.x*MAP_SCALE,z:l.z*MAP_SCALE}))};
   for(let i=0;i<N;i++){const a=P[(i-1+N)%N],b=P[(i+1)%N];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;T.push({x:tx,z:tz});NL.push({x:tz,z:-tx})}
-  prepareTerrain(P,d.roads);
+  prepareTerrain(P,pavement.sideRoads);
   const curveWindow=4;
   for(let i=0;i<N;i++){const a=T[(i-curveWindow+N)%N],b=T[(i+curveWindow)%N];K.push(Math.acos(THREE.MathUtils.clamp(a.x*b.x+a.z*b.z,-1,1))/(2*curveWindow*TRACK_STEP))}
   for(const landmark of layout.landmarks)d.blds.push({p:landmark.shape,h:0,hidden:true});
-  worldBox=layout.mapBox;miniRoads=d.roads;
+  worldBox=layout.mapBox;miniRoads=pavement.sideRoads;
   for(const landmark of layout.landmarks){
     const model=models.get(landmark.slug);
     if(!model)continue;
@@ -407,11 +437,10 @@ function buildWorld(d,layout,models,pavement){
   }
   const groundMaterial=color=>new THREE.MeshLambertMaterial({color,side:THREE.DoubleSide});
   const tarmac=new THREE.MeshLambertMaterial({map:grain,side:THREE.DoubleSide});
-  surface('streets',.043,tarmac);
   surface('asphalt',.045,tarmac);
-  surface('sidewalk',.062,groundMaterial('#a9a299'));
-  surface('cycle',.076,groundMaterial('#a85b61'));
-  surface('curb',.084,groundMaterial('#d6cec0'));
+  surface('sidewalk',.061,groundMaterial('#aea597'));
+  surface('cycle',.063,groundMaterial('#9f555b'));
+  surface('curb',.077,groundMaterial('#d8cebf'));
   const marking=new THREE.MeshLambertMaterial({color:'#e5bc54'});
   ribbon(-.20,-.09,.051,marking,10);ribbon(.09,.20,.051,marking,10);
   placeDirectionSigns(layout.landmarks);
@@ -609,13 +638,39 @@ function save(){try{localStorage.setItem('rbr',JSON.stringify({k:myCar,n:$('nm')
 const keys=new Set(),touch=new Set();
 addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;keys.add(e.code);if(/Arrow|Space/.test(e.code))e.preventDefault();if(e.code==='Escape'&&inRace())quit()});
 addEventListener('keyup',e=>keys.delete(e.code));
-document.querySelectorAll('.pad button').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();touch.add(k);b.classList.add('on')},off=()=>{touch.delete(k);b.classList.remove('on')};
-  b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>b.addEventListener(t,off));b.addEventListener('contextmenu',e=>e.preventDefault())});
+document.querySelectorAll('.pad button').forEach(button=>{
+  const key=button.dataset.k,pointers=new Set();
+  const update=()=>{
+    if(pointers.size)touch.add(key);else touch.delete(key);
+    button.classList.toggle('on',pointers.size>0);
+  };
+  const press=e=>{
+    if(e.pointerType==='touch')return;
+    e.preventDefault();pointers.add(e.pointerId);button.setPointerCapture(e.pointerId);update();
+  };
+  const pointerUp=e=>{pointers.delete(e.pointerId);update()};
+  const contact=e=>{
+    e.preventDefault();
+    for(let i=0;i<e.changedTouches.length;i++){
+      const finger=e.changedTouches.item(i);
+      const id='touch-'+finger.identifier;
+      if(e.type==='touchstart')pointers.add(id);else pointers.delete(id);
+    }
+    update();
+  };
+  button.addEventListener('pointerdown',press);
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(name,pointerUp);
+  for(const name of ['touchstart','touchend','touchcancel'])button.addEventListener(name,contact,{passive:false});
+  button.addEventListener('dblclick',e=>e.preventDefault());
+  button.addEventListener('gesturestart',e=>e.preventDefault());
+  button.addEventListener('contextmenu',e=>e.preventDefault());
+  addEventListener('blur',()=>{pointers.clear();update()});
+});
 function input(){const k=c=>keys.has(c);return{g:k('KeyW')||k('ArrowUp')||touch.has('G'),b:k('KeyS')||k('ArrowDown')||touch.has('B'),d:k('Space')||k('ShiftLeft')||k('ShiftRight')||touch.has('D'),s:(k('KeyA')||k('ArrowLeft')||touch.has('L')?1:0)-(k('KeyD')||k('ArrowRight')||touch.has('R')?1:0)}}
 const inRace=()=>['count','race','done'].includes(state);
 const ORD={title:0,garage:1,rooms:2,wait:3,res:4,leaders:5};let curScr=null;
 function show(id){const back=id&&curScr&&ORD[id]<ORD[curScr];if(id&&id!==curScr){const el=$(id);el.classList.remove('fw','bk');void el.offsetWidth;el.classList.add(back?'bk':'fw')}curScr=id;['title','garage','rooms','wait','res','leaders'].forEach(s=>$(s).hidden=s!==id);
-  const race=!id;['hud','mini-wrap','top'].forEach(s=>$(s).hidden=!race);['pl','pr'].forEach(s=>$(s).hidden=!(race&&MOB));if(!race)touch.clear()}
+  const race=!id;['hud','mini-wrap','top'].forEach(s=>$(s).hidden=!race);['pl','pr'].forEach(s=>$(s).hidden=!(race&&MOB));if(!race){touch.clear();document.querySelectorAll('.pad .on').forEach(b=>b.classList.remove('on'))}}
 
 /* ---------- corrida ---------- */
 function clearCars(){$('count').hidden=true;cars.forEach(c=>S.remove(c.mesh));cars=[];remote.clear();me=null}
@@ -858,7 +913,7 @@ function recordResult(){
   leaderboardRpc('rbr_submit_time',{p_track:LEADER_TRACK,p_name:name,p_laps:laps,p_ms:ms}).catch(()=>{});
 }
 const ACCOUNT_SESSION='rbr-session-v13',FINISH_LOG='rbr-finishes-v13';
-let pilotSession=null,racePilot=null,finishRecorded=false,leaderRequest=0,lastLion=0;
+let pilotSession=null,racePilot=null,finishRecorded=false,leaderRequest=0,mascotClock=-1,mascotIndex=-1;
 try{
   const stored=JSON.parse(localStorage.getItem(ACCOUNT_SESSION)||'null');
   if(stored&&typeof stored.pilot==='string'&&/^[a-f0-9]{64}$/.test(stored.token))pilotSession=stored;
@@ -874,21 +929,35 @@ function renderAccount(){
   if(player)$('nm').value=player;
   $('account-form').hidden=!!player;$('account-logout').hidden=!player;
 }
-function updateLion(t){
-  if(t-lastLion<7900&&lastLion)return;
-  lastLion=t;$('lion-quote').textContent='Leão: '+pick(LEAO.rooms);
+const mascots=[
+  {name:'Leão',src:'mascotes/leao.png',lines:['A sala tá uma bagunça. Quem largou os pratos?','O Mason me usou de travesseiro de novo.','Muito mosquito na sala hoje. Me salva!']},
+  {name:'Charles',src:'mascotes/charles.png',lines:['Quem passar na grama vai lutar comigo!','Segura meu chapéu que eu vou fazer um drift.','Na pista eu luto pelo pódio. Na cozinha, pelo último pedaço.']},
+  {name:'Bimbo',src:'mascotes/bimbo.png',lines:['Quem chegar por último enche o pneu. E me enche também!','Eu sou inflável, mas meu tempo de volta é sério.','Pode ir na frente. Eu chego fazendo pose!']}
+];
+for(const mascot of mascots){const img=new Image();img.src=mascot.src}
+function updateMascot(t){
+  if(mascotClock<0)mascotClock=t;
+  const beat=Math.floor((t-mascotClock)/2000);
+  if(beat===mascotIndex)return;
+  mascotIndex=beat;
+  const mascot=mascots[beat%mascots.length],img=$('mascot-photo');
+  img.src=mascot.src;img.alt=mascot.name;
+  $('mascot-name').textContent=mascot.name;
+  $('mascot-line').textContent=mascot.lines[Math.floor(beat/mascots.length)%mascot.lines.length];
+  $('mascot-stage').dataset.side=beat%2?'right':'left';
+  img.classList.remove('bounce');void img.offsetWidth;img.classList.add('bounce');
 }
 async function refreshAccounts(){
   const n=++leaderRequest;const local=Object.values(getFinishLog());
   const solo=local.filter(r=>r.mode==='solo').length,online=local.filter(r=>r.mode==='online').length;
-  $('race-total').textContent=(solo+online)+' corridas neste navegador · '+solo+' treino · '+online+' amigos';
+  $('race-total').textContent=(solo+online)+' corridas · '+solo+' treino · '+online+' com amigos';
   try{
     const rows=await leaderboardRpc('rbr_v13_scores',{});
     if(n!==leaderRequest)return;
     $('account-rows').innerHTML=rows.slice(0,5).map(r=>'<li>'+esc(r.pilot)+'<span>'+Number(r.points)+' pts</span></li>').join('');
     $('account-rank-status').textContent=rows.length?'':'Ainda não há contas no placar.';
     const me=pilotSession&&rows.find(r=>r.pilot===pilotSession.pilot);
-    if(me)$('race-total').textContent=me.races+' corridas na conta · '+me.training+' treino · '+me.friends+' amigos';
+    if(me)$('race-total').textContent=me.races+' corridas · '+me.training+' treino · '+me.friends+' com amigos';
   }catch{
     if(n===leaderRequest)$('account-rank-status').textContent='Ranking de contas indisponível no momento.';
   }
@@ -1124,7 +1193,9 @@ function full(){if(!MOB)return;const d=document.documentElement;try{const p=d.re
 $('tgo').onclick=()=>{startAudio();full();state='garage';renderCars();setGarage();renderAccount();show('garage')};
 $('gnext').onclick=()=>{save();if(room)send({n:myName(),k:myCar});openRooms()};
 $('rback').onclick=()=>{state='garage';show('garage')};
-$('home').onclick=()=>{state='title';show('title');refreshAccounts()};
+function returnHome(){state='title';mascotClock=-1;mascotIndex=-1;show('title');refreshAccounts()}
+$('home').onclick=returnHome;
+$('garage-home').onclick=returnHome;
 $('rnew').onclick=()=>joinRoom(Math.random().toString(36).slice(2,9).padEnd(6,'0'),true);
 $('rsolo').onclick=()=>{mode='solo';isHost=true;startRace(1,0,5,1,'solo'+Date.now())};
 $('wgo').onclick=hostStart;
@@ -1219,7 +1290,7 @@ function loop(t){const elapsed=(t-last)/1000,dt=Math.min(elapsed,.05);last=t;
   raceAudio();
   if((tick+=dt)>.5){tick=0;if(state==='wait')renderWait();if(state==='rooms')renderRooms()}
   if(state==='wait'||state==='done')watchHost();
-  if(state==='title')updateLion(t);
+  if(state==='title')updateMascot(t);
   if(state==='done'&&!$('res').hidden&&mode==='online')fillRes();
   requestAnimationFrame(loop)}
 
