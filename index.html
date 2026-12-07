@@ -290,7 +290,7 @@ tr.me td{font-weight:700}
 <script>
 {
 const $=id=>document.getElementById(id);
-const GAME_VERSION='1.4';
+const GAME_VERSION='1.5';
 $('version').textContent='v'+GAME_VERSION;
 function styleLettering(el,text){
   el.replaceChildren(...Array.from(text,ch=>{
@@ -320,6 +320,7 @@ const CARS=[
  {name:'Pajero Dakar',who:'Luizinho',d:'Mitsubishi · 3.2 diesel 200 cv',file:'luizinho',tint:'#ffffff',vmax:81,m:2120,P:147e3,cda:1.15,mu:.95,a:1.3,b:1.5,h:.78,len:4.7,hex:'#15161a'}];
 const RACE_SPEC=Object.freeze({vmax:85,m:1240,P:94e3,cda:.72,mu:1,a:1.04,b:1.53,len:4.25});
 const TRACK_START=42; /* largada na reta depois da esquina em T, e não na curva */
+const MASCOT_BOTS=['BIMBOCO','Charles','Leão'];
 const BOTN=['Geraldo','Júlia Colodetti','Sofea','Mason','Buzz','Jonh Bileu','Luizinho','Fernanda Esfiha','Monalcolly','Sofi','Xureola','Ju Andreati','Fe Bisnaga','Manu Xavier','Pampa','Peta','Vikiwi','Renan do Futleu','Semana da Engenharia Civil','PROJEC','ATLÉTICA','COOKIES DA TAI','Gi Poli','Miguel','Ma Amin','Breno Franco','Alface','Sara Rodrigues','Mari Motta','Bruna FEA','Nina','Schuler','João EX da Manu','Brinquedo','Isa Lanconi','Ana Casco'];const NK=CARS.length-1;
 const LEAO={rooms:['Corram devagar, minhas costas tão furadas.','Quem perder compra o repelente!','O controle da TV sumiu de novo. Vale cinco pontos trazer de volta.','Rod, se for buscar gelo, vai devagar na volta.','Buzz e Peta discutem roda até quando a pia tá cheia.','Koba, o March cabe na vaga. E os pratos cabem na pia.','Geraldo, o carro rosa entrega quem furou a fila do bandejão.','Luizinho, a Pajero leva a galera toda. A louça também, né?','Sou leão, não airbag, tá?','A sala tá uma bagunça. Bora correr lá fora.'],
  wait:['Esperando a galera… sem pressa, tô deitado.','Chama o Mason, ele sempre atrasa.'],host:['Chama a galera e toca em Largar.','Faltou gente? Completa com bots.'],
@@ -680,12 +681,26 @@ function putOnGrid(c,slot){
 }
 function addCar(o,slot){const c=newCar(o);putOnGrid(c,slot);
   c.mesh=makeCar(o.k);if(o.kind==='me'||o.kind==='net'){c.tag=nameTag(o.name);c.mesh.add(c.tag)}S.add(c.mesh);cars.push(c);return c}
-function botList(n,seed,skip){const ks=CARS.map((c,k)=>k),out=[],extra=BOTN.slice();let s=0;for(const ch of seed)s=(s*31+ch.charCodeAt(0))>>>0;
-  for(let i=ks.length-1;i>0;i--){s=(s*1103515245+12345)>>>0;const j=s%(i+1);[ks[i],ks[j]]=[ks[j],ks[i]]}
-  const order=ks.filter(k=>!(skip||[]).includes(k)).concat(ks.filter(k=>(skip||[]).includes(k)));
-  const names=BOTN.filter(x=>x.toLowerCase()!==myName().toLowerCase());
-  for(let i=names.length-1;i>0;i--){s=(s*1103515245+12345)>>>0;const j=s%(i+1);[names[i],names[j]]=[names[j],names[i]]}
-  for(let b=0;b<n;b++){const k=order[b%order.length];out.push({name:names[b%names.length],k,col:CARS[k].hex})}return out}
+function botList(n,seed,skip=[]){
+  let s=0;
+  for(const ch of seed)s=(s*31+ch.charCodeAt(0))>>>0;
+  function shuffle(items){
+    for(let i=items.length-1;i>0;i--){
+      s=(s*1103515245+12345)>>>0;
+      const j=s%(i+1);
+      [items[i],items[j]]=[items[j],items[i]];
+    }
+    return items;
+  }
+  const ks=shuffle(CARS.map((_,k)=>k));
+  const order=ks.filter(k=>!skip.includes(k)).concat(ks.filter(k=>skip.includes(k)));
+  const visitor=mode==='solo'?myName().toLowerCase():null;
+  const names=shuffle([...MASCOT_BOTS]).concat(shuffle(BOTN.filter(name=>name.toLowerCase()!==visitor)));
+  return Array.from({length:n},(_,i)=>{
+    const k=order[i%order.length];
+    return {name:names[i],k,col:CARS[k].hex};
+  });
+}
 const GRID_COUNT=6.2,GRID_HOLD=1.6; /* voo do drone + parada na sua câmera antes do VAI */
 let gridSlots=0,gridLaunchAt=0;
 function startRace(humans,mySlot,nb,laps,g,entries=[],launchAt=0){
@@ -935,9 +950,10 @@ const mascots=[
   {name:'Bimbo',src:'mascotes/bimbo.png',lines:['Quem chegar por último enche o pneu. E me enche também!','Eu sou inflável, mas meu tempo de volta é sério.','Pode ir na frente. Eu chego fazendo pose!']}
 ];
 for(const mascot of mascots){const img=new Image();img.src=mascot.src}
+const MASCOT_MESSAGE_MS=5000;
 function updateMascot(t){
   if(mascotClock<0)mascotClock=t;
-  const beat=Math.floor((t-mascotClock)/2000);
+  const beat=Math.floor((t-mascotClock)/MASCOT_MESSAGE_MS);
   if(beat===mascotIndex)return;
   mascotIndex=beat;
   const mascot=mascots[beat%mascots.length],img=$('mascot-photo');

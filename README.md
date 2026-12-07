@@ -23,6 +23,6 @@ A v1.3 usa o mapa recortado ao redor do circuito. No teclado, Espaço ou Shift a
 
 Para ativar contas e o placar de pontos, execute `supabase/contas-v1.3.sql` no SQL Editor do projeto. A conta usa nome, senha com hash e sessão. O placar social recebe a colocação do cliente, guarda um resultado por conta e corrida e atribui 5, 3 ou 1 ponto ao pódio. Treino e corridas online entram na contagem de corridas concluídas.
 
-A abertura da v1.4 usa as fotos dos mascotes do guia da casa. O Leão já tinha transparência no arquivo original. Os fundos do lutador Charles e do tigre Bimbo foram removidos com ImageGen, mantendo as poses e os detalhes das fotos e orientando o Bimbo na vertical. As fotos alternam a cada dois segundos.
+A abertura da v1.4 usa as fotos dos mascotes do guia da casa. O Leão já tinha transparência no arquivo original. Os fundos do lutador Charles e do tigre Bimbo foram removidos com ImageGen, mantendo as poses e os detalhes das fotos e orientando o Bimbo na vertical. Na v1.5, cada balão fica visível por cinco segundos. BIMBOCO, Charles e Leão têm prioridade nas vagas de bots.
 
 O piso agora usa uma malha única de asfalto. O gerador filtra traços curtos e acessos sem continuidade antes de desenhar ruas laterais, calçadas e ciclovia.
