@@ -72,6 +72,8 @@ input[type=text]{font:inherit;font-size:17px;padding:10px 16px;border-radius:999
 .list li{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:24px;background:#fff;box-shadow:0 6px 0 var(--sd);margin-bottom:12px}
 .list li b{font-weight:800}
 .list li.tap{margin-top:0;cursor:pointer;transition:transform .16s var(--eo)}.list li.tap:active{transform:scale(.97)}
+#rlist{overflow-y:auto;min-height:0;flex:0 1 auto;margin-bottom:0;padding-bottom:6px}
+.room-who{display:flex;flex-direction:column;gap:4px;min-width:0}.room-who>span{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px}.room-who i{font-style:normal;display:inline-flex;align-items:center;gap:5px}.room-who .dot{width:10px;height:10px}
 .list em{margin-left:auto;font-style:normal;color:var(--cz);font-size:15px;white-space:nowrap}
 .pill{display:inline-block;background:var(--vm);color:#fff;border-radius:999px;padding:0 10px;font-size:13px;font-weight:800}
 .dot{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px var(--sd)}
@@ -321,7 +323,8 @@ const CARS=[
  {name:'Nivus Highline',who:'Peta',d:'VW · 1.0 TSI 128 cv',file:'peta',a:1.03,b:1.54,h:.6,len:4.27,hex:'#46494e'},
  {name:'March',who:'Koba',d:'Nissan · 1.6 111 cv',file:'koba',tint:'#a8acb2',a:.98,b:1.47,h:.56,len:3.83,hex:'#c4c7cb'},
  {name:'HB20',who:'Geraldo',d:'Hyundai · 1.0 turbo 120 cv',file:'geraldo',a:1.01,b:1.52,h:.54,len:4.02,hex:'#ff3ea5'},
- {name:'Pajero Dakar',who:'Luizinho',d:'Mitsubishi · 3.2 diesel 200 cv',file:'luizinho',tint:'#ffffff',vmax:81,m:2120,P:147e3,cda:1.15,mu:.95,a:1.3,b:1.5,h:.78,len:4.7,hex:'#15161a'}];
+ {name:'Pajero Dakar',who:'Luizinho',d:'Mitsubishi · 3.2 diesel 200 cv',file:'luizinho',tint:'#ffffff',vmax:81,m:2120,P:147e3,cda:1.15,mu:.95,a:1.3,b:1.5,h:.78,len:4.7,hex:'#15161a'},
+ {name:'207',who:'Schuler',d:'Peugeot · 1.4 flex 82 cv',file:'schuler',tint:'#ffffff',a:1.0,b:1.5,h:.55,len:4.03,hex:'#1f5fd1'}];
 const RACE_SPEC=Object.freeze({vmax:85,m:1240,P:94e3,cda:.72,mu:1,a:1.04,b:1.53,len:4.25});
 const TRACK_START=42; /* largada na reta depois da esquina em T, e não na curva */
 const MASCOT_BOTS=['BIMBOCO','Charles','Leão'];
@@ -1122,7 +1125,7 @@ const myPeer=()=>{const p=room&&room.peers().find(p=>p.sameTab);return p?p.peer:
 function peersIn(rm){return room?room.peers().filter(p=>p.sameTab?myRoom===rm:(p.presence&&p.presence.rm===rm&&typeof p.presence.n==='string')):[]}
 function roomList(){const m=new Map();if(!room)return m;
   for(const p of room.peers()){if(p.sameTab)continue;const q=p.presence||{};if(!okId(q.rm)||typeof q.n!=='string')continue;
-    const r=m.get(q.rm)||{id:q.rm,host:null,n:0,racing:false};r.n++;if(q.host){r.host=String(q.n).slice(0,12);r.racing=q.st==='race'}m.set(q.rm,r)}
+    const r=m.get(q.rm)||{id:q.rm,host:null,n:0,racing:false,who:[]};r.n++;const who={n:String(q.n).slice(0,12),c:CARS[num(q.k,0,NK)|0].hex,host:!!q.host};if(q.host){r.host=who.n;r.racing=q.st==='race';r.who.unshift(who)}else r.who.push(who);m.set(q.rm,r)}
   for(const [k,r] of m)if(!r.host)m.delete(k);return m}
 let rsayLine='';
 function openRooms(){state='rooms';rsayLine=pick(LEAO.rooms);show('rooms');renderRooms()}
@@ -1130,7 +1133,7 @@ function renderRooms(){
   if(!room){$('rsay').innerHTML='<b>Leão:</b> '+(roomTried?'Online não conectou. Confere a internet e recarrega.':'Conectando… calma aí.');$('rnew').disabled=true;$('rnew').classList.remove('live');setHtml('rlist','');return}
   $('rnew').disabled=false;$('rnew').classList.add('live');const L=[...roomList().values()];
   setHtml('rsay','<b>Leão:</b> '+esc(L.length?rsayLine:'Ninguém aqui ainda. Toca em Jogar online e chama a galera.'));
-  setHtml('rlist',L.map(r=>`<li class="tap" data-id="${esc(r.id)}"><b>Sala de ${esc(r.host)}</b><em>${r.n}/${MAXP} ${r.racing?'<span class="pill">correndo</span>':'· esperando'}${r.host.toLowerCase()===myName().toLowerCase()?` <button class="kill" data-kill="${esc(r.id)}" aria-label="Excluir sala">✕ excluir</button>`:''}</em></li>`).join(''))}
+  setHtml('rlist',L.map(r=>`<li class="tap" data-id="${esc(r.id)}"><div class="room-who"><b>Sala de ${esc(r.host)}</b><span>${r.who.map(w=>`<i><span class="dot" style="background:${w.c}"></span>${esc(w.n)}${w.host?' 👑':''}</i>`).join('')}${MAXP-r.n>0?`<i class="mut">+${MAXP-r.n} bots</i>`:''}</span></div><em>${r.n}/${MAXP} ${r.racing?'<span class="pill">correndo</span>':'· esperando'}${r.host.toLowerCase()===myName().toLowerCase()?` <button class="kill" data-kill="${esc(r.id)}" aria-label="Excluir sala">✕ excluir</button>`:''}</em></li>`).join(''))}
 function setHtml(id,h){const el=$(id);if(el.dataset.h!==h||el.innerHTML!==el.dataset.n){el.innerHTML=h;el.dataset.h=h;el.dataset.n=el.innerHTML}}
 $('rlist').onclick=e=>{const k=e.target.closest('[data-kill]');if(k){e.stopPropagation();send({kill:k.dataset.kill,n:myName()});setTimeout(()=>send({kill:null}),6000);return}
   const li=e.target.closest('li[data-id]');if(!li)return;const r=roomList().get(li.dataset.id);if(!r||r.racing||r.n>=MAXP)return;joinRoom(r.id,false)};
