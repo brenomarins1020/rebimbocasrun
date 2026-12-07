@@ -327,7 +327,8 @@ const CARS=[
  {name:'HB20',who:'Geraldo',d:'Hyundai · 1.0 turbo 120 cv',file:'geraldo',a:1.01,b:1.52,h:.54,len:4.02,hex:'#ff3ea5'},
  {name:'Pajero Dakar',who:'Luizinho',d:'Mitsubishi · 3.2 diesel 200 cv',file:'luizinho',tint:'#ffffff',vmax:81,m:2120,P:147e3,cda:1.15,mu:.95,a:1.3,b:1.5,h:.78,len:4.7,hex:'#15161a'},
  {name:'207',who:'Schuler',d:'Peugeot · 1.4 flex 82 cv',file:'schuler',tint:'#ffffff',a:1.0,b:1.5,h:.55,len:4.03,hex:'#1f5fd1'},
- {name:'Evomax 1000W',who:'Du Terrível',d:'Moto elétrica · 1000 W · dá grau',file:'du',moto:1,a:.8,b:.75,h:.55,len:2.3,hex:'#2b2d31'}];
+ {name:'Evomax 1000W',who:'Du Terrível',d:'Moto elétrica · 1000 W · dá grau',file:'du',moto:1,a:.8,b:.75,h:.55,len:2.3,hex:'#2b2d31'},
+ {name:'Bike azul',who:'Xuréola',d:'Bicicleta · 1 marombeiro de potência',file:'xureola',bike:1,a:.75,b:.7,h:.5,len:2.3,hex:'#1f6fe0'}];
 const RACE_SPEC=Object.freeze({vmax:85,m:1240,P:94e3,cda:.72,mu:1,a:1.04,b:1.53,len:4.25});
 const TRACK_START=42; /* largada na reta depois da esquina em T, e não na curva */
 const MASCOT_BOTS=['BIMBOCO','Charles','Leão'];
@@ -614,10 +615,22 @@ function makeCar(type){
     const wg=new THREE.CylinderGeometry(.38,.38,.3,12),wm=new THREE.MeshLambertMaterial({color:'#121212'});
     [[1,c.a],[-1,c.a],[1,-c.b],[-1,-c.b]].forEach(([sx,sz])=>{const p=new THREE.Group(),w=new THREE.Mesh(wg,wm);w.rotation.z=Math.PI/2;p.add(w);p.position.set(sx*.9,.38,sz);g.add(p);p.userData.front=sz>0;g.wheels.push(p)});
     [-.55,.55].forEach(x=>{box(.36,.16,.04,x,.78*hh,L/2+.01,hl);box(.36,.15,.04,x,.78*hh,-L/2-.01,tl)})}
-  const sh=new THREE.Mesh(new THREE.PlaneGeometry(c.moto?1.15:2.65,L+(c.moto?.5:1)),new THREE.MeshBasicMaterial({map:carShadow,transparent:true,opacity:.41,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.04;g.add(sh);
+  const sh=new THREE.Mesh(new THREE.PlaneGeometry(c.moto||c.bike?1.15:2.65,L+(c.moto||c.bike?.5:1)),new THREE.MeshBasicMaterial({map:carShadow,transparent:true,opacity:.41,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.04;g.add(sh);
   /* moto: distância do eixo traseiro ao centro, para o grau girar em volta da roda de trás */
   if(c.moto){const rw=g.wheels.find(w=>!w.userData.front);g.rear=rw?Math.abs(rw.position.z):L*.35}
+  /* bike do Xuréola: pedivela + pernas com IK de dois ossos (coxa/canela) seguindo os pedais */
+  if(c.bike&&MODELS[type]){const f=n=>g.getObjectByName(n),crank=f('crank'),leg=n=>({th:f('thigh_'+n),sn:f('shin_'+n),ft:f('foot_'+n)}),L0=leg('L'),R0=leg('R');
+    if(crank&&L0.th&&R0.th&&L0.sn&&R0.ft){const d=(a,b)=>Math.hypot(a.position.x-b.position.x,a.position.y-b.position.y);
+      g.rig={crank,L:L0,R:R0,a:0,bb:{x:crank.position.x,y:crank.position.y},cr:Math.hypot(R0.ft.position.x-crank.position.x,R0.ft.position.y-crank.position.y),l1:d(R0.th,R0.sn),l2:d(R0.sn,R0.ft)}}}
   return g}
+function pedal(rig,a){rig.a=a;rig.crank.rotation.set(0,0,a);
+  for(const [lg,off] of [[rig.R,0],[rig.L,Math.PI]]){const hx=lg.th.position.x,hy=lg.th.position.y,px=rig.bb.x+rig.cr*Math.cos(a+off),py=rig.bb.y+rig.cr*Math.sin(a+off);
+    const ul=Math.hypot(px-hx,py-hy)||1,u={x:(px-hx)/ul,y:(py-hy)/ul},dist=Math.min(ul,rig.l1+rig.l2-1e-3);
+    const along=(rig.l1*rig.l1-rig.l2*rig.l2+dist*dist)/(2*dist),up=Math.sqrt(Math.max(0,rig.l1*rig.l1-along*along));
+    const bx=hx+u.x*along,by=hy+u.y*along,k1x=bx-u.y*up,k1y=by+u.x*up,k2x=bx+u.y*up,k2y=by-u.x*up;
+    const [kx,ky]=k1x<k2x?[k1x,k1y]:[k2x,k2y];/* joelho sempre para a frente (-X) */
+    lg.th.rotation.set(0,0,Math.atan2(ky-hy,kx-hx));lg.sn.position.x=kx;lg.sn.position.y=ky;lg.sn.rotation.set(0,0,Math.atan2(py-ky,px-kx));
+    lg.ft.position.x=px;lg.ft.position.y=py}}
 function nameTag(t){const tx=tex(256,64,(x,w,h)=>{x.fillStyle='#fff';rr(x,2,2,w-4,h-4,30);x.fill();x.font='400 34px "Titan One",sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';x.lineWidth=6;x.strokeStyle='#ad0533';x.strokeText(t,w/2,h/2+2,w-22);const g=x.createLinearGradient(0,15,0,48);g.addColorStop(0,'#ffe7fc');g.addColorStop(.55,'#ff71c9');g.addColorStop(1,'#ff3597');x.fillStyle=g;x.fillText(t,w/2,h/2+2,w-22)});
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthWrite:false}));s.scale.set(4.4,1.1,1);s.position.y=3;return s}
 
@@ -921,6 +934,8 @@ function step(dt,elapsed=dt){
     m.rotation.z+=(-tilt-m.rotation.z)*ease;c.px=(c.px||0)+(pitch-(c.px||0))*ease;
     c.wt=Math.max(0,(c.wt||0)-dt);const wl=c.wt>0?.4+.05*Math.sin(clock*7):0;c.wa=(c.wa||0)+(wl-(c.wa||0))*(1-Math.exp(-dt*(wl>(c.wa||0)?5:8)));
     m.rotation.x=c.px-c.wa;if(m.rear)m.position.y+=m.rear*Math.sin(c.wa);
+    if(m.rig){const net=c.kind==='net'||c.kind==='netbot',push=net?c.vx>1:(c.thr||0)>.15;/* só pedala acelerando; solto, a roda livre gira sozinha */
+      if(push)pedal(m.rig,m.rig.a+Math.min(14,Math.max(0,c.vx)/(.34*2.6)+1.5)*dt)}
     m.wheels.forEach(w=>{w.children[0].rotation.x+=c.vx*dt/.34;if(w.userData.front)w.rotation.y+=(c.steer-w.rotation.y)*ease})}
   if(state==='count')gridCamera();else raceCamera(dt);
   if(state==='race'&&me.fin){recordResult();state='done';const completed=me;setTimeout(()=>{if(me===completed)showRes()},1500)}
